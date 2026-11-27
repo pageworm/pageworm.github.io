@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pageworm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Noto+Serif+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6d9bd;--paper:#f3ead3;--fg:#3a2e22;--muted:#8a7557;--rule:#9c8460;--accent:#8b3a2b}
+@media (prefers-color-scheme:dark){:root{--bg:#1b150f;--paper:#261e16;--fg:#e8dcc3;--muted:#a08c6b;--rule:#6e5b41;--accent:#d08b6e}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg) radial-gradient(ellipse at center,transparent 55%,rgba(60,40,15,.25) 100%);color:var(--fg);font-family:"IM Fell English","Noto Serif TC",serif;font-weight:400;line-height:2;padding:28px 14px}
+.wrap{max-width:660px;margin:0 auto;background:var(--paper);background-image:repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 1px,transparent 1px 3px);border:4px double var(--rule);padding:48px 40px 56px;box-shadow:0 6px 24px rgba(40,25,5,.25)}
+@media(max-width:480px){.wrap{padding:36px 22px 44px}}
+header{text-align:center;margin-bottom:48px}
+#brand{font-family:"IM Fell English SC","Noto Serif TC",serif;font-size:2rem;letter-spacing:.25em;color:var(--fg);text-decoration:none}
+.orn{color:var(--accent);margin:6px 0;letter-spacing:.6em;font-size:.9rem}
+.bar{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:5px 0;margin-top:14px;display:flex;justify-content:space-between;font-size:.9rem;font-style:italic;color:var(--muted)}
+.bar a,.bar button{color:inherit;background:none;border:0;font:inherit;cursor:pointer;text-decoration:none;padding:0 4px}
+.bar a:hover,.bar button:hover,.bar button.on{color:var(--accent)}
+.bar button.on{text-decoration:underline;text-underline-offset:4px}
+h1{font-family:"IM Fell English SC","Noto Serif TC",serif;font-weight:400;font-size:1.2rem;letter-spacing:.3em;text-align:center;margin:0 0 28px;color:var(--muted)}
+.list a{display:flex;align-items:baseline;gap:10px;padding:12px 0;color:var(--fg);text-decoration:none}
+.list .t{font-size:1.2rem;letter-spacing:.12em}
+.list .dots{flex:1;border-bottom:1px dotted var(--rule);transform:translateY(-4px)}
+.list .d{font-style:italic;color:var(--muted);font-size:.9rem}
+.list a:hover .t{color:var(--accent)}
+.list small{color:var(--muted);font-style:italic;margin-left:4px}
+h2{font-weight:400;font-size:1.6rem;letter-spacing:.25em;text-align:center;margin:0}
+.date{text-align:center;font-style:italic;color:var(--muted);font-size:.95rem;margin:2px 0 8px}
+.poem{margin-top:34px}
+.stanza{margin:0 0 2em}
+.stanza span{display:block;white-space:pre-wrap;min-height:1em}
+.en .stanza{font-size:1.15rem;line-height:1.85}
+.about p{margin:0 0 1.2em;text-align:justify}
+.nav{display:flex;justify-content:space-between;margin-top:48px;padding-top:14px;border-top:1px solid var(--rule);font-size:.95rem;font-style:italic}
+.nav a{color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--accent)}
+.comments{margin-top:48px;padding-top:14px;border-top:1px solid var(--rule)}
+.chead{font-family:"IM Fell English SC","Noto Serif TC",serif;letter-spacing:.25em;color:var(--muted);text-align:center;margin-bottom:18px}
+.intro{text-align:center;font-style:italic;color:var(--muted);margin:0 0 28px}
+.cform label{display:block;margin-bottom:18px;font-style:italic;color:var(--muted)}
+.cform input,.cform textarea{display:block;width:100%;margin-top:4px;padding:8px 10px;background:transparent;border:1px solid var(--rule);color:var(--fg);font:inherit;font-style:normal}
+.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--accent)}
+.cform button{background:none;border:1px solid var(--accent);color:var(--accent);padding:6px 26px;font:inherit;letter-spacing:.2em;cursor:pointer}
+.cform button:hover{background:var(--accent);color:var(--paper)}
+#cs{margin-top:14px;font-style:italic;color:var(--muted)}
+footer{text-align:center;margin-top:36px;font-size:.8rem;color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="#home" id="brand">pageworm</a>
+    <div class="orn">❦</div>
+    <div class="bar">
+      <span><a href="#home" id="nav-home"></a> · <a href="#about" id="nav-about"></a> · <a href="#contact" id="nav-contact"></a></span>
+      <span class="lang"><button data-l="zh">中文</button>·<button data-l="en">English</button></span>
+    </div>
+  </header>
+  <main id="app"></main>
+  <footer>© pageworm</footer>
+</div>
+<script>
+// ===== 新增詩作：複製一個 {...} 區塊貼在 POEMS 陣列最後即可 =====
+// date 格式為 年-月-日；空字串 "" 代表段落間的空行；id 只用英文、數字、連字號。
+var SITE = {
+  zh:{sub:"詩集", home:"目錄", about:"關於", aboutTitle:"關於",
+      aboutText:["（這裡之後放你的自我介紹。每個字串是一個段落。）"]},
+  en:{sub:"Poems", home:"Index", about:"About", aboutTitle:"About",
+      aboutText:["(Your introduction will go here. Each string is one paragraph.)"]}
+};
+// ===== 留言功能設定：把下面的空白欄位填上你申請到的值 =====
+// 公開留言（Giscus）：到 giscus.app 填入你的倉庫後，把產生的值貼在這裡
+var GISCUS={repo:"pageworm/pageworm.github.io",repoId:"R_kgDOV-k-Pg",category:"Announcements",categoryId:"DIC_kwDOV-k-Ps4DMIPi"};
+// 私訊表單（Web3Forms）：到 web3forms.com 輸入你的信箱，把寄到信箱的 Access Key 貼在這裡
+var WEB3FORMS_KEY="d10da540-fc67-4a08-adf8-29442d238e6b";
+var TXT={
+  zh:{contact:"聯絡",contactTitle:"寫信給我",contactIntro:"你的訊息會直接寄到我的信箱。若希望收到回覆，請留下 Email。",name:"名字",email:"Email（選填，希望收到回覆再填）",msg:"想說的話",send:"送出",sending:"送出中…",ok:"已送出，謝謝你。",fail:"送出失敗，請稍後再試。",unset:"（留言表單尚未設定）",comments:"公開留言"},
+  en:{contact:"Contact",contactTitle:"Write to Me",contactIntro:"Your message goes straight to my inbox. Leave your email if you’d like a reply.",name:"Name",email:"Email (optional, if you’d like a reply)",msg:"Your message",send:"Send",sending:"Sending…",ok:"Sent. Thank you.",fail:"Could not send. Please try again later.",unset:"(The message form has not been set up yet.)",comments:"Comments"}
+};
+function loadGiscus(id){
+  var box=document.createElement("div");box.className="comments";
+  var h=document.createElement("div");h.className="chead";h.textContent=TXT[lang].comments;box.appendChild(h);
+  var sc=document.createElement("script");sc.src="https://giscus.app/client.js";
+  var a={"data-repo":GISCUS.repo,"data-repo-id":GISCUS.repoId,"data-category":GISCUS.category,"data-category-id":GISCUS.categoryId,"data-mapping":"specific","data-term":id,"data-reactions-enabled":"1","data-emit-metadata":"0","data-input-position":"bottom","data-theme":"preferred_color_scheme","data-lang":lang==="zh"?"zh-TW":"en","crossorigin":"anonymous"};
+  for(var k in a)sc.setAttribute(k,a[k]);
+  sc.async=true;box.appendChild(sc);app.appendChild(box);
+}
+var POEMS = [
+{ id:"wind", date:"2026-11-21",
+  zh:{title:"風啊", lines:[
+"陰灰的冬  寂寥降臨在暮色之後","空虛","—常客，褪色的堅強在靈魂樂中消散。","",
+"於是","風啊  你來到我的身旁","擁著我昨日的盼望","載著我今日的落空","心房前  你停下徘徊的腳步","輕輕地  溫柔地  牽起我搖曳地緊握的手","『喜悅在明日等著被發掘。』","耳邊那流淌的低喃。","",
+"風啊","虔誠與我","祈求著  請引領我飛翔","期盼著  迷航時有你的陪伴","",
+"風啊  風啊","讓我們一起在音符間盤旋","因為那時一同展翅的還有希望。"]},
+  en:{title:"O Wind", lines:[
+"A grey and gloomy winter,","Loneliness descends after dusk.","Emptiness—","A familiar guest;","Faded strength dissolves into soul music.","",
+"And so,","O wind, you come to my side,","Embracing yesterday’s hopes,","Carrying today’s disappointments.","Before the chambers of my heart,","You pause your wandering steps.","Gently, tenderly,","You take my wavering yet tightly clasped hand.","“Joy awaits discovery tomorrow.”","A whisper flowing softly by my ear.","",
+"O wind,","Pray earnestly with me.","I pray, lead me into flight;","I hope that when I lose my way,","Your companionship will remain.","",
+"O wind, O wind,","Let us circle together among the notes,","For then, spreading their wings alongside us,","Will be hope itself."]}
+},
+{ id:"return", date:"2026-11-26",
+  zh:{title:"歸靈", lines:[
+"紙做的蛹","","旋律輕輕一勾","破了","","卸下的束縛攤在眼前","","小我","","一朵冬季的雪花","","順著冷風飄著","逆著氣流翻飛","","一輪兜轉","","降落後  刺骨的寒滲入一片","毫無瓜葛的大地之身","","人們的氣息","或者你的情緒","       我的念想","",
+"所以 聽吧！","","聚焦於生命那淺淺的吸與吐；","起伏的胸膛是原點","本質的盡頭是歸零。","","歸零，歸靈","","在意識流中呵護懷中的迷茫","安撫若隱若現的掙扎","擁抱","","些許的孤獨與完整的自我"]},
+  en:{title:"Return to Spirit", lines:[
+"A cocoon made of paper.","","A melody gently tugs—","and it breaks.","","The shed restraints lie spread before my eyes.","","The ego.","","A snowflake in winter,","drifting with the cold wind,","tumbling against the currents of air.","","A turn, round and round.","","Upon landing, the piercing cold seeps into the body","of an earth","wholly unrelated to me.","","The breath of others,","or perhaps your emotions,","      my own thoughts.","",
+"So, listen!","","Focus on life’s faint inhalation and exhalation;","the rising and falling chest is the point of origin,","the essence finds its end in returning to zero.","","Return to zero, return to the soul.","","Within the stream of consciousness,","tend to the confusion cradled in your arms,","soothe the struggles that flicker in and out of sight.","","Embrace","","a little loneliness,","and the entirety of the self."]}
+}
+];
+// =========================================================
+var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fmt(d,l){var a=d.split("-").map(Number);return l==="zh"?a[0]+" 年 "+a[1]+" 月 "+a[2]+" 日":a[2]+" "+MONTHS[a[1]-1]+" "+a[0]}
+var sorted=POEMS.slice().sort(function(a,b){return a.date<b.date?-1:1});
+var lang="zh";
+try{var s=localStorage.getItem("lang");if(s)lang=s;else if((navigator.language||"").indexOf("zh")!==0)lang="en";}catch(e){}
+var app=document.getElementById("app");
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function render(){
+  var S=SITE[lang], o=lang==="zh"?"en":"zh";
+  document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+  document.querySelectorAll(".lang button").forEach(function(b){b.classList.toggle("on",b.dataset.l===lang)});
+  document.getElementById("nav-home").textContent=S.home;
+  document.getElementById("nav-about").textContent=S.about;
+  document.getElementById("nav-contact").textContent=TXT[lang].contact;
+  var h=(location.hash||"#home").slice(1), i=sorted.findIndex(function(p){return p.id===h});
+  app.className="";
+  if(h==="about"){
+    document.title=S.about+" · pageworm";
+    app.innerHTML="<h1>"+S.aboutTitle+"</h1><div class='about'>"+S.aboutText.map(function(t){return "<p>"+esc(t)+"</p>"}).join("")+"</div>";
+  }else if(h==="contact"){
+    var T=TXT[lang];
+    document.title=T.contact+" · pageworm";
+    if(!WEB3FORMS_KEY){
+      app.innerHTML="<h1>"+T.contactTitle+"</h1><p class='intro'>"+T.unset+"</p>";
+    }else{
+      app.innerHTML="<h1>"+T.contactTitle+"</h1><p class='intro'>"+T.contactIntro+"</p><form id='cf' class='cform'><input type='checkbox' name='botcheck' style='display:none' tabindex='-1' autocomplete='off'><label>"+T.name+"<input name='name' required></label><label>"+T.email+"<input name='email' type='email'></label><label>"+T.msg+"<textarea name='message' rows='6' required></textarea></label><button type='submit'>"+T.send+"</button><div id='cs'></div></form>";
+      var f=document.getElementById("cf");
+      f.addEventListener("submit",function(e){
+        e.preventDefault();
+        var o={};new FormData(f).forEach(function(v,k){o[k]=v});
+        o.access_key=WEB3FORMS_KEY;o.subject="pageworm 新留言 / New message";o.from_name="pageworm";
+        var st=document.getElementById("cs");st.textContent=T.sending;
+        fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(o)})
+          .then(function(r){return r.json()})
+          .then(function(j){if(j.success){st.textContent=T.ok;f.reset()}else{st.textContent=T.fail}})
+          .catch(function(){st.textContent=T.fail});
+      });
+    }
+  }else if(i<0){
+    document.title="pageworm";
+    app.innerHTML="<h1>"+S.sub+"</h1><div class='list'>"+sorted.map(function(p){
+      return "<a href='#"+p.id+"'><span class='t'>"+p[lang].title+"<small>"+p[o].title+"</small></span><span class='dots'></span><span class='d'>"+fmt(p.date,lang)+"</span></a>"}).join("")+"</div>";
+  }else{
+    var p=sorted[i], t=p[lang], st=[[]];
+    t.lines.forEach(function(l){if(l===""){st.push([])}else{st[st.length-1].push(l)}});
+    document.title=t.title+" · pageworm";
+    app.className=lang;
+    var nw=sorted[i-1], ol=sorted[i+1];
+    app.innerHTML="<h2>"+t.title+"</h2><div class='date'>"+fmt(p.date,lang)+"</div><div class='orn' style='text-align:center'>❦</div><div class='poem'>"+
+      st.map(function(s){return "<div class='stanza'>"+s.map(function(l){return "<span>"+esc(l)+"</span>"}).join("")+"</div>"}).join("")+"</div>"+
+      "<div class='nav'><span>"+(nw?"<a href='#"+nw.id+"'>← "+nw[lang].title+"</a>":"")+"</span><span>"+(ol?"<a href='#"+ol.id+"'>"+ol[lang].title+" →</a>":"")+"</span></div>";
+  }
+  if(i>=0&&h!=="about"&&h!=="contact"&&GISCUS.repoId)loadGiscus(sorted[i].id);
+  window.scrollTo(0,0);
+}
+document.querySelector(".lang").addEventListener("click",function(e){var l=e.target.dataset.l;if(l){lang=l;try{localStorage.setItem("lang",l)}catch(x){}render()}});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
